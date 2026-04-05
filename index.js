@@ -78,16 +78,17 @@ async function runAIAgent(userInput) {
                 tools: [{
                     functionDeclarations: [executeCommandDeclaration]
                 }],
+                toolConfig: { includeServerSideToolInvocations: true }
+
             },
         });
 
-        if (response?.functionCalls && response?.functionCalls?.length > 0) {
-            console.log(response.functionCalls[0]);
+        if (response?.candidates[0]?.content?.parts && response?.candidates[0]?.content?.parts?.length > 0) {
+            // console.log(response.functionCalls[0]);
 
-            const functionCall = response.functionCalls[0]
-            const { name, args, id = null, thought_signature } = functionCall
+            const { functionCall, thoughtSignature } = response?.candidates[0]?.content?.parts[0]
+            const { name, args, id = null } = functionCall
 
-            console.log("Executing command: ", args.command, name, thought_signature, JSON.stringify(response.usageMetadata))
             const funcCalls = availableTools[name]
 
             const result = await funcCalls(args)
@@ -107,7 +108,8 @@ async function runAIAgent(userInput) {
                 role: "model",
                 parts: [
                     {
-                        functionCall: response.functionCalls[0]
+                        thoughtSignature,
+                        functionCall
                     },
                     {
                         text: `Command executed with result: ${result}`
