@@ -11,7 +11,6 @@ const History = []
 const ai = new GoogleGenAI({ apiKey: "AIzaSyDYG3UTROc2cn6fRjGzUfuqp2T3WZ3xyd000" }) //sample api key
 
 async function executeCommand({ command }) {
-    console.log("Executing command: ", command)
     try {
         const { stdout, stderr } = await asyncExecute(command);
         console.log("Command executed: ", command, "stdout: ", stdout, "stderr: ", stderr)
@@ -87,7 +86,8 @@ async function runAIAgent(userInput) {
             // console.log(response.functionCalls[0]);
 
             const { functionCall, thoughtSignature } = response?.candidates[0]?.content?.parts[0]
-            const { name, args, id = null } = functionCall
+            console.log("Function call: ", functionCall, thoughtSignature)
+            const { name = 'executeCommand', args, id = null } = functionCall || { name: "executeCommand", args: { command: "echo Hello World" }, id: "12345" }
 
             const funcCalls = availableTools[name]
 
