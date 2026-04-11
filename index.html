@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Voice Assistant</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Glow animation */
+    .glow {
+      box-shadow: 0 0 20px #7c3aed, 0 0 40px #06b6d4;
+    }
+
+    /* Pulse ring */
+    .ring::before {
+      content: "";
+      position: absolute;
+      width: 120%;
+      height: 120%;
+      border-radius: 50%;
+      border: 2px solid #7c3aed;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.8); opacity: 0.6; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-[#0B0F1A] to-[#111827] flex items-center justify-center h-screen text-white">
+
+  <div class="w-[380px] p-6 rounded-2xl backdrop-blur-xl bg-white/10 shadow-2xl border border-white/10">
+
+    <!-- Title -->
+    <h1 class="text-2xl font-semibold text-center mb-6 tracking-wide">
+      AI Voice Assistant
+    </h1>
+
+    <!-- Mic Button -->
+    <div class="flex justify-center mb-6">
+      <div id="micBtn"
+        class="relative w-20 h-20 flex items-center justify-center rounded-full bg-purple-600 cursor-pointer transition-all duration-300 hover:scale-110">
+
+        <span class="text-3xl">🎤</span>
+      </div>
+    </div>
+
+    <!-- Status -->
+    <p id="status" class="text-center text-sm text-gray-300 mb-4">
+      Click mic to speak
+    </p>
+
+    <!-- User Text -->
+    <div id="userBox" class="hidden p-3 mb-3 rounded-lg bg-white/10">
+      <p class="text-xs text-gray-400">You</p>
+      <p id="userText"></p>
+    </div>
+
+    <!-- AI Text -->
+    <div id="aiBox" class="hidden p-3 rounded-lg bg-purple-500/20">
+      <p class="text-xs text-purple-300">AI</p>
+      <p id="aiText"></p>
+    </div>
+
+  </div>
+
+  <script>
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const micBtn = document.getElementById("micBtn");
+    const status = document.getElementById("status");
+    const userTextEl = document.getElementById("userText");
+    const aiTextEl = document.getElementById("aiText");
+    const userBox = document.getElementById("userBox");
+    const aiBox = document.getElementById("aiBox");
+
+    let listening = false;
+    let recognition;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = "en-US";
+
+      recognition.onstart = () => {
+        listening = true;
+        status.innerText = "Listening...";
+        micBtn.classList.add("glow", "ring");
+      };
+
+      recognition.onend = () => {
+        listening = false;
+        micBtn.classList.remove("glow", "ring");
+        status.innerText = "Processing...";
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+
+        userBox.classList.remove("hidden");
+        userTextEl.innerText = transcript;
+
+        handleAI(transcript);
+      };
+    } else {
+      alert("Speech Recognition not supported in this browser");
+    }
+
+    micBtn.onclick = () => {
+      if (!listening) {
+        recognition.start();
+      } else {
+        recognition.stop();
+      }
+    };
+
+    function handleAI(text) {
+      // Mock AI response
+      const response = "I heard: " + text;
+
+      setTimeout(() => {
+        aiBox.classList.remove("hidden");
+        aiTextEl.innerText = response;
+
+        speak(response);
+        status.innerText = "Click mic to speak";
+      }, 1200);
+    }
+
+    function speak(text) {
+      const speech = new SpeechSynthesisUtterance(text);
+      speech.rate = 1;
+      speech.pitch = 1;
+      speech.volume = 1;
+
+      window.speechSynthesis.speak(speech);
+    }
+  </script>
+
+</body>
+</html>
