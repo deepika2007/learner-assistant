@@ -20,6 +20,8 @@
   "dependencies": {
     "@google/genai": "^1.48.0",
     "child_process": "^1.0.2",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
     "os": "^0.1.2",
     "readline-sync": "^1.4.10",
     "util": "^0.12.5"

@@ -1,14 +1,17 @@
 import { GoogleGenAI } from "@google/genai";
-import readlineSync from "readline-sync";
 import { exec } from "child_process";
 import { platform } from "os";
 import { promisify } from "util";
+import dotenv from "dotenv";
+import express from "express";
+dotenv.config();
+const app = express();
+app.use(express.json());
 
 const asyncExecute = promisify(exec)
-// const platform = os.platform()
 
 const History = []
-const ai = new GoogleGenAI({ apiKey: "AIzaSyDYG3UTROc2cn6fRjGzUfuqp2T3WZ3xyd000" }) //sample api key
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }) //sample api key
 
 async function executeCommand({ command }) {
     try {
@@ -21,7 +24,9 @@ async function executeCommand({ command }) {
         return `Error: ${error}`
     }
 }
+
 const availableTools = { executeCommand }
+
 const executeCommandDeclaration = {
     name: "executeCommand",
     description: "Execute a single terminal/shell command. A command can be to create a folder, file, write on a file, edit the file or delete the file",
@@ -35,12 +40,9 @@ const executeCommandDeclaration = {
         },
         required: ['command']
     }
-
 }
 
-
 async function runAIAgent(userInput) {
-
     // push user input to history
     History.push({
         role: "user",
@@ -140,12 +142,14 @@ async function runAIAgent(userInput) {
     }
 }
 
-async function main() {
-    console.log("I am a cursor: let's create a website");
-
-    const userPrompt = readlineSync.question("Ask your question: ")
+app.post("/user-prompt", async (req, res) => {
+    const { userPrompt } = req.body;
+    console.log("Received user prompt: ", userPrompt);
     await runAIAgent(userPrompt)
-    main()
-}
+    res.send({ message: "User prompt received and processed" })
+})
 
-main()
+const PORT = 3000;
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+})

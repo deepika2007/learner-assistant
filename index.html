@@ -124,7 +124,7 @@
       }
     };
 
-    function handleAI(text) {
+    async function handleAI(text) {
       // Mock AI response
       const response = "I heard: " + text;
 
@@ -135,6 +135,11 @@
         speak(response);
         status.innerText = "Click mic to speak";
       }, 1200);
+      console.log("User said: ", window)
+
+      const airesult = await main(text)
+      console.log("AI Result: ", airesult)
+
     }
 
     function speak(text) {
@@ -146,6 +151,7 @@
       window.speechSynthesis.speak(speech);
     }
   </script>
+  <script src="./index.js"></script>
 
 </body>
 </html>
