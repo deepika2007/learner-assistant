@@ -145,7 +145,7 @@ async function runAIAgent(userInput) {
 app.post("/user-prompt", async (req, res) => {
     const { userPrompt } = req.body;
     console.log("Received user prompt: ", userPrompt);
-    await runAIAgent(userPrompt)
+    // await runAIAgent(userPrompt)
     res.send({ message: "User prompt received and processed" })
 })
 
